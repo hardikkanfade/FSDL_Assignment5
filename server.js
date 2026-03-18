@@ -79,4 +79,124 @@ app.delete("/api/students/:id", async (req, res) => {
   }
 });
 
+// ==========================================
+// NEW ERP MODULES (Simplified for Beginners)
+// ==========================================
+
+// 1. ATTENDANCE MODULE
+const attendanceSchema = new mongoose.Schema({
+  rollNumber: { type: String, required: true },
+  date: { type: String, required: true },
+  status: { type: String, required: true } // 'Present' or 'Absent'
+}, { timestamps: true });
+const Attendance = mongoose.model("Attendance", attendanceSchema);
+
+app.post("/api/attendance", async (req, res) => {
+  try {
+    const student = await Student.findOne({ rollNumber: req.body.rollNumber });
+    if (!student) return res.status(404).json({ message: "Error: Student roll number not found in directory." });
+
+    const record = await Attendance.create(req.body);
+    res.status(201).json(record);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+});
+
+app.get("/api/attendance/:rollNumber", async (req, res) => {
+  try {
+    const records = await Attendance.find({ rollNumber: req.params.rollNumber });
+    res.json(records);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// 2. FEES MODULE
+const feeSchema = new mongoose.Schema({
+  rollNumber: { type: String, required: true },
+  amount: { type: Number, required: true },
+  status: { type: String, required: true } // 'Paid' or 'Pending'
+}, { timestamps: true });
+const Fee = mongoose.model("Fee", feeSchema);
+
+app.post("/api/fees", async (req, res) => {
+  try {
+    const student = await Student.findOne({ rollNumber: req.body.rollNumber });
+    if (!student) return res.status(404).json({ message: "Error: Student roll number not found in directory." });
+
+    const fee = await Fee.create(req.body);
+    res.status(201).json(fee);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+});
+
+app.get("/api/fees/:rollNumber", async (req, res) => {
+  try {
+    const fees = await Fee.find({ rollNumber: req.params.rollNumber });
+    res.json(fees);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+app.get("/api/all-fees", async (req, res) => {
+  try {
+    const fees = await Fee.find().sort({ _id: -1 });
+    res.json(fees);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// 3. EXAMS & MARKS MODULE
+const markSchema = new mongoose.Schema({
+  rollNumber: { type: String, required: true },
+  examName: { type: String, required: true },
+  marksObtained: { type: Number, required: true },
+  maxMarks: { type: Number, required: true }
+}, { timestamps: true });
+const Mark = mongoose.model("Mark", markSchema);
+
+app.post("/api/marks", async (req, res) => {
+  try {
+    const student = await Student.findOne({ rollNumber: req.body.rollNumber });
+    if (!student) return res.status(404).json({ message: "Error: Student roll number not found in directory." });
+
+    const mark = await Mark.create(req.body);
+    res.status(201).json(mark);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+});
+
+app.get("/api/marks/:rollNumber", async (req, res) => {
+  try {
+    const marks = await Mark.find({ rollNumber: req.params.rollNumber });
+    res.json(marks);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// SIMPLE LOGIN ENDPOINT
+app.post("/api/login", async (req, res) => {
+  const { username } = req.body;
+
+  if (username.toLowerCase() === 'admin') {
+    return res.json({ role: 'admin' });
+  } else if (username.toLowerCase() === 'teacher') {
+    return res.json({ role: 'teacher' });
+  } else {
+    // Check if it's a student roll number
+    const student = await Student.findOne({ rollNumber: username });
+    if (student) {
+      return res.json({ role: 'student', rollNumber: student.rollNumber, name: student.name });
+    } else {
+      return res.status(404).json({ message: "Invalid credentials. Try 'admin', 'teacher', or a valid Roll Number." });
+    }
+  }
+});
+
 app.listen(PORT, () => console.log(`ERP Server running on http://localhost:${PORT}`));

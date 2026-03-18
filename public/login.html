@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - College ERP</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .login-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 3rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .login-logo {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-subtitle {
+            color: var(--text-muted);
+            margin-bottom: 2.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="login-logo">VitalSync College</div>
+            <p class="login-subtitle">Enter <strong>Admin</strong>, <strong>Teacher</strong>, or your <strong>Roll
+                    Number</strong> to continue.</p>
+
+            <div class="form-group" style="text-align: left; margin-bottom: 1.5rem;">
+                <label for="username">User Identity</label>
+                <input type="text" id="username" placeholder="e.g. Admin or CS101" autocomplete="off">
+            </div>
+
+            <button id="login-btn" class="btn-primary w-full shadow-lg" style="padding: 1rem; font-size: 1.1rem;">Login
+                to Dashboard</button>
+            <p id="error-msg" style="color: var(--danger); margin-top: 1rem; display: none;"></p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('login-btn').addEventListener('click', async () => {
+            const username = document.getElementById('username').value.trim();
+            const errorMsg = document.getElementById('error-msg');
+
+            if (!username) {
+                errorMsg.innerText = "Please enter an identity.";
+                errorMsg.style.display = "block";
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    // Save session details
+                    localStorage.setItem('role', data.role);
+                    if (data.rollNumber) localStorage.setItem('rollNumber', data.rollNumber);
+                    if (data.name) localStorage.setItem('name', data.name);
+
+                    window.location.href = 'index.html';
+                } else {
+                    errorMsg.innerText = data.message;
+                    errorMsg.style.display = "block";
+                }
+            } catch (err) {
+                errorMsg.innerText = "Error connecting to server.";
+                errorMsg.style.display = "block";
+            }
+        });
+    </script>
+</body>
+
+</html>

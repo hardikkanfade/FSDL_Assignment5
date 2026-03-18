@@ -7,54 +7,194 @@
     <title>College ERP Dashboard</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .grid-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .action-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .action-card h3 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+    </style>
 </head>
 
-<body>
+<body style="display: none;" id="app-body">
     <nav class="navbar">
         <div class="nav-container">
             <div class="logo">VitalSync College</div>
             <ul class="nav-links">
                 <li><a href="index.html" class="active">Dashboard</a></li>
-                <li><a href="register.html">Student Registration</a></li>
+                <li id="nav-register" style="display: none;"><a href="register.html">Student Registration</a></li>
+                <li><a href="#" id="logout-btn">Log Out</a></li>
             </ul>
         </div>
     </nav>
 
-    <div class="hero">
+    <div class="hero" style="padding: 3rem 2rem;">
         <div class="hero-content">
-            <h1>Welcome to VitalSync College</h1>
-            <p>Empowering education through seamless digital management. Access all student records and data from your
-                central dashboard.</p>
-            <a href="register.html" class="btn-hero">Register New Student</a>
+            <h1 id="welcome-title">Welcome to the Dashboard</h1>
+            <p id="welcome-subtitle">Access your personalized tools below.</p>
         </div>
     </div>
 
     <div class="container main-content">
-        <section class="list-section">
-            <div class="section-header">
-                <h2>Student Directory</h2>
-                <div class="search-wrap">
-                    <input type="text" id="search-student" placeholder="Search students...">
+
+        <!-- ADMIN & TEACHER ACTIONS -->
+        <div id="staff-tools" style="display: none;">
+            <div class="grid-dashboard">
+                <!-- Attendance Form (Teacher) -->
+                <div class="action-card" id="card-attendance" style="display: none;">
+                    <h3>Mark Attendance</h3>
+                    <div class="form-group"><input type="text" id="att-roll" placeholder="Roll Number"></div>
+                    <div class="form-group"><input type="date" id="att-date"></div>
+                    <div class="form-group">
+                        <select id="att-status">
+                            <option value="Present">Present</option>
+                            <option value="Absent">Absent</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary" onclick="markAttendance()">Submit Attendance</button>
+                </div>
+
+                <!-- Fees Form (Admin) -->
+                <div class="action-card" id="card-fees" style="display: none;">
+                    <h3>Log Fee Payment</h3>
+                    <div class="form-group"><input type="text" id="fee-roll" placeholder="Roll Number"></div>
+                    <div class="form-group"><input type="number" id="fee-amount" placeholder="Amount ($)"></div>
+                    <div class="form-group">
+                        <select id="fee-status">
+                            <option value="Paid">Fully Paid</option>
+                            <option value="Partial">Partial Payment</option>
+                            <option value="Pending">Pending / Due</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary" onclick="logFee()">Log Payment</button>
+                </div>
+
+                <!-- Exams Form (Teacher) -->
+                <div class="action-card" id="card-exams" style="display: none;">
+                    <h3>Grade Exam</h3>
+                    <div class="form-group"><input type="text" id="exam-roll" placeholder="Roll Number"></div>
+                    <div class="form-group"><input type="text" id="exam-name" placeholder="Exam Name (e.g. Midterm)">
+                    </div>
+                    <div style="display:flex; gap: 0.5rem;">
+                        <input type="number" id="exam-marks" placeholder="Marks" style="flex:1;">
+                        <input type="number" id="exam-max" placeholder="Max" style="width: 80px;" value="100">
+                    </div>
+                    <button class="btn-primary" style="margin-top: 1rem;" onclick="gradeExam()">Submit Grade</button>
                 </div>
             </div>
-            <div class="table-container">
-                <table id="student-table">
-                    <thead>
-                        <tr>
-                            <th>Roll No</th>
-                            <th>Name</th>
-                            <th>Department</th>
-                            <th>Phone</th>
-                            <th>Email</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="student-list">
-                        <!-- Students will be loaded here -->
-                    </tbody>
-                </table>
+
+            <section class="list-section">
+                <div class="section-header">
+                    <h2>Student Directory (SIS)</h2>
+                    <div class="search-wrap">
+                        <input type="text" id="search-student" placeholder="Search students...">
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="student-table">
+                        <thead>
+                            <tr>
+                                <th>Roll No</th>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th id="th-actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="student-list"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="list-section" id="admin-fee-ledger" style="display: none; margin-top: 2rem;">
+                <div class="section-header">
+                    <h2>Overall Fee Ledger</h2>
+                </div>
+                <div class="table-container">
+                    <table id="all-fees-table">
+                        <thead>
+                            <tr>
+                                <th>Roll No</th>
+                                <th>Amount Logged</th>
+                                <th>Status</th>
+                                <th>Date Logged</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-fees-list"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- STUDENT DASHBOARD -->
+        <div id="student-tools" style="display: none;">
+            <div class="grid-dashboard">
+                <!-- My Attendance -->
+                <section class="premium-card">
+                    <h2>My Attendance</h2>
+                    <div class="table-container" style="margin-top: 1rem;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="my-attendance"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- My Fees -->
+                <section class="premium-card">
+                    <h2>My Finance & Fees</h2>
+                    <div class="table-container" style="margin-top: 1rem;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="my-fees"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- My Grades -->
+                <section class="premium-card">
+                    <h2>My Exam Results</h2>
+                    <div class="table-container" style="margin-top: 1rem;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Exam</th>
+                                    <th>Score</th>
+                                    <th>%</th>
+                                </tr>
+                            </thead>
+                            <tbody id="my-marks"></tbody>
+                        </table>
+                    </div>
+                </section>
             </div>
-        </section>
+        </div>
+
     </div>
     <script src="script.js"></script>
 </body>
