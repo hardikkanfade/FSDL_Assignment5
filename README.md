@@ -11,7 +11,7 @@ This project contains a Node.js backend and a frontend (in the `public` director
 2. Run `npm install`
 3. Ensure you have your environment variables set if necessary (or update the MongoDB URI in `server.js`).
 4. Run `node server.js`
-5. Open `http://localhost:3000` in your browser.
+5. Open `http://localhost:3002` in your browser.
 
 ## Deployment Details
 **Important Note:** GitHub Pages can *only* host static files (HTML, CSS, JS). It cannot run a Node.js server (`server.js`).
